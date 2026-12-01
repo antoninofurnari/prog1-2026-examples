@@ -81,6 +81,8 @@ void insertionsort(int x[N]) {
 
 int main() {
     int a[N] = {15,10,33,10,27,3,6,7,42,4};
+    int b[N] = {15,10,33,10,27,3,6,7,42,4};
+    int c[N] = {15,10,33,10,27,3,6,7,42,4};
 
     printf("Array originale: ");
     stampa(a);
@@ -89,11 +91,11 @@ int main() {
     printf("[bubblesort] Array ordinato: ");
     stampa(a);
 
-    selectionsort(a);
+    selectionsort(b);
     printf("[selectionsort] Array ordinato: ");
     stampa(a);
 
-    insertionsort(a);
+    insertionsort(c);
     printf("[insertionsort] Array ordinato: ");
     stampa(a);
 }
