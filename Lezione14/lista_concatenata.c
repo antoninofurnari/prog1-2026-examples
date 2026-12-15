@@ -124,6 +124,87 @@ Nodo* inserisci_ordinato(Nodo *testa, int valore) {
     return testa;
 }
 
+Nodo* rimuovi_testa(Nodo *testa) {
+    if (isEmpty(testa)) { 
+        return testa;
+    }
+
+    Nodo *da_liberare = testa;  // Salvataggio riferimento
+    testa = testa->prossimo;    // Spostamento testa
+    free(da_liberare);          // Rimozione sicura
+    return testa;
+}
+
+Nodo* rimuovi_coda(Nodo *testa) {
+    if (isEmpty(testa)) { 
+        return testa;
+    }
+
+    // Se c'è solo un nodo
+    if (lunghezza_lista(testa) == 1) {
+        free(testa);
+        return NULL;
+    }
+
+    Nodo *precedente = NULL;
+    Nodo *corrente = testa;
+    while (corrente->prossimo != NULL) {
+        //continuo finché il corrente non è l'ultimo nodo della lista
+        precedente = corrente;
+        corrente = corrente->prossimo;
+    }
+    // devo togliere il nodo corrente
+    // quindi il precedente bypassa il nodo e punta a NULL
+    precedente->prossimo = NULL;
+    free(corrente); // libero la memoria
+    return testa;
+}
+
+Nodo* rimuovi_valore(Nodo *testa, int valore) {
+    if (isEmpty(testa)) { // caso 1: la lista è vuota
+        return testa;
+    }
+
+    // Rimozione in testa
+    if (testa->dato == valore) { // caso 2: devo eliminare la testa
+        // è una rimozione in testa
+        Nodo *nuova_testa = testa->prossimo;
+        free(testa);
+        return nuova_testa;
+    }
+
+    // devo fare la ricerca
+    Nodo *precedente = testa; //Testa
+    Nodo *corrente = testa->prossimo; //secondo elemento
+
+    while (corrente != NULL && corrente->dato != valore) {
+        // procedo finchè il corrente è diverso da NULL (quando è uguale a null vuol dire che ho finito di scorrere la lista senza trovare nulla)
+        // o finché non trovo il valore
+        // se ho trovato qualcosa, l'elemento da eliminare è corrente
+        precedente = corrente;
+        corrente = corrente->prossimo;
+    }
+
+    if (corrente != NULL) {
+        // controllo se mi trovo nel caso in cui non ho trovato nulla
+        // in questo caso, corrente contiene il dato ed è da cancelalre
+        precedente->prossimo = corrente->prossimo; // Detach
+        free(corrente); // Deallocazione
+    } // se non ho trovato nulla, non devo rimuovere nulla
+
+    return testa;
+}
+
+Nodo* svuota_lista(Nodo *testa) {
+    Nodo *corrente = testa;
+    while (corrente != NULL) {
+        Nodo *successore = corrente->prossimo; // Preserva il futuro
+        free(corrente);                       // Dealloca il presente
+        corrente = successore;                // Avanza
+    }
+    return NULL;
+}
+
 int main() {
     Nodo *lista = crea_lista();
     printf("%d\n", lunghezza_lista(lista));
@@ -174,4 +255,21 @@ int main() {
     lista2 = inserisci_ordinato(lista2, 7);
 
     stampa_lista(lista2);
+
+    lista2 = rimuovi_testa(lista2);
+    stampa_lista(lista2);
+
+    lista2= rimuovi_coda(lista2);
+    stampa_lista(lista2);
+
+    lista2 = inserisci_ordinato(lista2, 12);
+    lista2 = inserisci_ordinato(lista2, 6);
+    stampa_lista(lista2);
+    lista2 = rimuovi_valore(lista2, 8);
+    stampa_lista(lista2);
+
+    lista2 = svuota_lista(lista2);
+    if(isEmpty(lista2)) {
+        printf("Lista vuota!\n");
+    }
 }
